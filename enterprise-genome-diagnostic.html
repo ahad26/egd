@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise Genome Diagnostic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --surface-2: #F0EFE9;
+  --ink: #1A1916;
+  --ink-2: #6B6960;
+  --ink-3: #A8A79F;
+  --accent: #3D5A80;
+  --accent-light: #E8EDF3;
+  --accent-mid: #98C1D9;
+  --healthy: #2D6A4F;
+  --healthy-bg: #D8F3DC;
+  --warn: #9A5E00;
+  --warn-bg: #FFF0CC;
+  --critical: #9B2335;
+  --critical-bg: #FDEAEC;
+  --border: rgba(26,25,22,0.10);
+  --border-strong: rgba(26,25,22,0.20);
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.serif { font-family: 'DM Serif Display', serif; }
+
+/* NAV */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(247,246,242,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-brand { font-size: 13px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-2); text-transform: uppercase; }
+.nav-brand span { color: var(--ink); }
+.nav-progress { display: flex; align-items: center; gap: 10px; }
+.nav-steps { display: flex; gap: 4px; }
+.nav-step {
+  width: 28px; height: 4px; border-radius: 2px;
+  background: var(--border);
+  transition: background 0.3s;
+}
+.nav-step.done { background: var(--accent); }
+.nav-step.active { background: var(--accent-mid); }
+.nav-pct { font-size: 12px; color: var(--ink-3); min-width: 32px; text-align: right; }
+
+/* PAGES */
+.page { display: none; min-height: calc(100vh - 56px); }
+.page.active { display: block; }
+
+/* LANDING */
+.landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 5rem 2rem;
+  min-height: calc(100vh - 56px);
+}
+.landing-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.landing-eyebrow::before,
+.landing-eyebrow::after {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: var(--accent-mid);
+}
+.landing h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  line-height: 1.15;
+  color: var(--ink);
+  max-width: 640px;
+  margin-bottom: 1.25rem;
+}
+.landing h1 em { font-style: italic; color: var(--accent); }
+.landing-sub {
+  font-size: 16px;
+  color: var(--ink-2);
+  max-width: 480px;
+  margin-bottom: 2.5rem;
+  line-height: 1.7;
+}
+.landing-meta {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.meta-num { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--ink); }
+.meta-label { font-size: 12px; color: var(--ink-3); }
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 50px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  transition: background 0.2s, transform 0.1s;
+}
+.btn-primary:hover { background: #2C4A6E; }
+.btn-primary:active { transform: scale(0.98); }
+.landing-layers {
+  display: flex;
+  gap: 6px;
+  margin-top: 3rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 520px;
+}
+.layer-pill {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 50px;
+  border: 1px solid var(--border-strong);
+  color: var(--ink-2);
+  background: var(--surface);
+}
+
+/* QUIZ */
+.quiz-layout {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+}
+.quiz-header { margin-bottom: 2.5rem; }
+.quiz-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.quiz-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.quiz-subtitle {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.quiz-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.quiz-card-header {
+  background: var(--accent-light);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.q-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.q-text { font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.5; }
+.quiz-options { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 8px; }
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--bg);
+  text-align: left;
+  width: 100%;
+  color: var(--ink);
+}
+.opt:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+.opt.selected {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.opt-indicator {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.opt.selected .opt-indicator {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.opt.selected .opt-indicator::after {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: white;
+}
+.opt-label { font-size: 13px; line-height: 1.5; }
+
+.quiz-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  padding: 10px 20px;
+  border-radius: 50px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--ink-2);
+  transition: all 0.15s;
+}
+.btn-ghost:hover { background: var(--surface-2); color: var(--ink); }
+.btn-next {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-next:hover { background: #2C4A6E; }
+.btn-next:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-next svg { width: 16px; height: 16px; }
+
+/* RESULTS */
+.results-layout {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 3rem 2rem 6rem;
+}
+.results-hero { margin-bottom: 3rem; text-align: center; }
+.results-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 10px;
+}
+.results-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.4rem;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+.overall-score-ring {
+  width: 120px; height: 120px;
+  margin: 0 auto 1.5rem;
+  position: relative;
+}
+.overall-score-ring svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+.ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring-pct {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  line-height: 1;
+}
+.ring-sub { font-size: 10px; color: var(--ink-3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+.overall-band {
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2.5rem;
+  text-align: left;
+}
+.overall-band-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.overall-band-text { font-size: 13px; line-height: 1.65; }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 1rem;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 2.5rem;
+}
+.score-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.score-tile-num { font-family: 'DM Serif Display', serif; font-size: 1.8rem; }
+.score-tile-name { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+
+.layer-result {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.lr-header {
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+.lr-header:hover { background: var(--surface-2); }
+.lr-left { display: flex; align-items: center; gap: 12px; }
+.lr-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.lr-name { font-size: 15px; font-weight: 500; }
+.lr-right { display: flex; align-items: center; gap: 12px; }
+.lr-pct { font-family: 'DM Serif Display', serif; font-size: 1.4rem; }
+.lr-chevron { color: var(--ink-3); transition: transform 0.2s; font-size: 18px; }
+.lr-chevron.open { transform: rotate(180deg); }
+
+.lr-body {
+  display: none;
+  padding: 0 1.25rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.lr-body.open { display: block; }
+.lr-bar-wrap { padding: 1rem 0; }
+.lr-bar-track { height: 6px; background: var(--surface-2); border-radius: 3px; }
+.lr-bar-fill { height: 6px; border-radius: 3px; transition: width 0.8s ease; }
+.lr-diagnosis { font-size: 13px; color: var(--ink-2); line-height: 1.65; margin-bottom: 1rem; }
+.lr-fix {
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent-mid);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+.lr-fix strong { font-weight: 600; display: block; margin-bottom: 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+
+.mutations-section { margin-top: 2.5rem; }
+.mutation-list { display: flex; flex-direction: column; gap: 8px; }
+.mutation-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.mutation-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.mutation-name { font-size: 13px; font-weight: 500; }
+.mutation-detail { font-size: 12px; color: var(--ink-3); margin-left: auto; }
+
+.results-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 2.5rem;
+  flex-wrap: wrap;
+}
+.btn-outline {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  padding: 11px 22px;
+  border-radius: 50px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: all 0.15s;
+}
+.btn-outline:hover { background: var(--surface-2); }
+
+/* PRINT REPORT */
+.print-section { display: none; }
+
+@media print {
+  nav, .results-actions { display: none !important; }
+  .print-section { display: block; }
+  .lr-body { display: block !important; }
+  body { background: white; }
+}
+
+@media (max-width: 600px) {
+  .score-grid { grid-template-columns: repeat(2, 1fr); }
+  .landing h1 { font-size: 2rem; }
+  .landing-meta { gap: 1.5rem; }
+}
+
+/* DECO - the one aesthetic risk: animated strand on landing */
+.dna-strand {
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.06;
+  pointer-events: none;
+}
+@media (max-width: 900px) { .dna-strand { display: none; } }
+.landing-inner { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Enterprise <span>Genome</span></div>
+  <div class="nav-progress" id="nav-progress" style="display:none">
+    <div class="nav-steps" id="nav-steps"></div>
+    <div class="nav-pct" id="nav-pct">0%</div>
+  </div>
+</nav>
+
+<!-- LANDING -->
+<div class="page active" id="page-landing">
+  <div class="landing">
+    <div class="landing-inner">
+      <svg class="dna-strand" width="80" height="500" viewBox="0 0 80 500">
+        <path d="M40 0 Q70 25 40 50 Q10 75 40 100 Q70 125 40 150 Q10 175 40 200 Q70 225 40 250 Q10 275 40 300 Q70 325 40 350 Q10 375 40 400 Q70 425 40 450 Q10 475 40 500" stroke="currentColor" stroke-width="2" fill="none"/>
+        <path d="M40 0 Q10 25 40 50 Q70 75 40 100 Q10 125 40 150 Q70 175 40 200 Q10 225 40 250 Q70 275 40 300 Q10 325 40 350 Q70 375 40 400 Q10 425 40 450 Q70 475 40 500" stroke="currentColor" stroke-width="2" fill="none"/>
+        <circle cx="55" cy="25" r="3" fill="currentColor"/><circle cx="25" cy="25" r="3" fill="currentColor"/>
+        <circle cx="55" cy="75" r="3" fill="currentColor"/><circle cx="25" cy="75" r="3" fill="currentColor"/>
+        <circle cx="55" cy="125" r="3" fill="currentColor"/><circle cx="25" cy="125" r="3" fill="currentColor"/>
+        <circle cx="55" cy="175" r="3" fill="currentColor"/><circle cx="25" cy="175" r="3" fill="currentColor"/>
+        <circle cx="55" cy="225" r="3" fill="currentColor"/><circle cx="25" cy="225" r="3" fill="currentColor"/>
+        <circle cx="55" cy="275" r="3" fill="currentColor"/><circle cx="25" cy="275" r="3" fill="currentColor"/>
+        <circle cx="55" cy="325" r="3" fill="currentColor"/><circle cx="25" cy="325" r="3" fill="currentColor"/>
+        <circle cx="55" cy="375" r="3" fill="currentColor"/><circle cx="25" cy="375" r="3" fill="currentColor"/>
+        <circle cx="55" cy="425" r="3" fill="currentColor"/><circle cx="25" cy="425" r="3" fill="currentColor"/>
+        <circle cx="55" cy="475" r="3" fill="currentColor"/><circle cx="25" cy="475" r="3" fill="currentColor"/>
+      </svg>
+
+      <div class="landing-eyebrow">Enterprise Genome Framework</div>
+      <h1>Is your transformation changing your <em>code</em>, or just your appearance?</h1>
+      <p class="landing-sub">Most enterprises change systems, teams, and workflows while leaving their governance, funding logic, and learning loops untouched. This diagnostic reveals where your operating code is broken.</p>
+
+      <div class="landing-meta">
+        <div class="meta-item">
+          <span class="meta-num">6</span>
+          <span class="meta-label">Genome layers</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-num">18</span>
+          <span class="meta-label">Questions</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-num">~8</span>
+          <span class="meta-label">Minutes</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startQuiz()">Run the diagnostic</button>
+
+      <div class="landing-layers">
+        <span class="layer-pill">Genome</span>
+        <span class="layer-pill">Transcription</span>
+        <span class="layer-pill">Translation</span>
+        <span class="layer-pill">Expression</span>
+        <span class="layer-pill">Selection</span>
+        <span class="layer-pill">Evolution</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="page" id="page-quiz">
+  <div class="quiz-layout">
+    <div class="quiz-header">
+      <div class="quiz-eyebrow" id="quiz-eyebrow">Layer 1 of 6</div>
+      <h2 class="quiz-title" id="quiz-title"></h2>
+      <p class="quiz-subtitle" id="quiz-subtitle"></p>
+    </div>
+    <div id="quiz-questions"></div>
+    <div class="quiz-nav">
+      <button class="btn-ghost" id="btn-back" onclick="goBack()" style="visibility:hidden">Back</button>
+      <button class="btn-next" id="btn-next" onclick="goNext()" disabled>
+        Next layer
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="page" id="page-results">
+  <div class="results-layout">
+    <div class="results-hero">
+      <div class="results-eyebrow">Diagnostic complete</div>
+      <h2 class="results-title" id="results-title">Your genome report</h2>
+      <div class="overall-score-ring">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="327"/>
+        </svg>
+        <div class="ring-label">
+          <span class="ring-pct serif" id="ring-pct">0%</span>
+          <span class="ring-sub">overall</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="overall-band" id="overall-band"></div>
+
+    <div class="section-label">Layer scores</div>
+    <div class="score-grid" id="score-grid"></div>
+
+    <div class="section-label">Layer breakdown</div>
+    <div id="layer-results"></div>
+
+    <div class="mutations-section">
+      <div class="section-label">Likely mutations detected</div>
+      <div class="mutation-list" id="mutation-list"></div>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn-primary" onclick="printReport()">Download report</button>
+      <button class="btn-outline" onclick="restart()">Retake diagnostic</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const layers = [
+  {
+    id: "genome", name: "Genome", subtitle: "How your organization actually makes decisions, governs investment, and responds to failure",
+    questions: [
+      { text: "When a transformation initiative fails or stalls, how does your organization respond?", options: [
+        { text: "We reassess decision rights and governance structures", score: 3 },
+        { text: "We change the project team or leadership", score: 2 },
+        { text: "We add more oversight and reporting", score: 1 },
+        { text: "We keep going and hope it recovers", score: 0 }
+      ]},
+      { text: "Who controls investment decisions for transformation work?", options: [
+        { text: "A cross-functional body with architecture and finance aligned", score: 3 },
+        { text: "A steering committee that reviews quarterly", score: 2 },
+        { text: "Individual business unit heads independently", score: 1 },
+        { text: "Whoever has the most senior sponsorship", score: 0 }
+      ]},
+      { text: "How often do your governance structures update based on what you have learned?", options: [
+        { text: "Each delivery cycle feeds learning back into governance", score: 3 },
+        { text: "Annually during planning season", score: 2 },
+        { text: "Only when something goes seriously wrong", score: 1 },
+        { text: "They rarely change", score: 0 }
+      ]}
+    ],
+    diagnoses: [
+      { min: 7, text: "Genome is healthy. Decision rights are clear, funding is governed, and learning loops back into governance.", color: "var(--healthy)", bg: "var(--healthy-bg)", label: "Healthy" },
+      { min: 4, text: "Genome is partially functional. Some governance exists but it is inconsistent. Investment decisions are not yet evidence-driven.", color: "var(--warn)", bg: "var(--warn-bg)", label: "Partial" },
+      { min: 0, text: "Genome is broken. Decisions are political, funding follows seniority, and governance does not update from learning.", color: "var(--critical)", bg: "var(--critical-bg)", label: "Critical" }
+    ],
+    fix: "Start by mapping who actually controls decisions versus who is supposed to. Close that gap before anything else.",
+    mutation: "Funding Inertia"
+  },
+  {
+    id: "transcription", name: "Transcription", subtitle: "How business strategy becomes architecture direction and stays current",
+    questions: [
+      { text: "How does business strategy connect to architecture decisions?", options: [
+        { text: "Architecture vision is directly derived from strategy and updates when strategy changes", score: 3 },
+        { text: "Architects attend some strategy sessions and translate informally", score: 2 },
+        { text: "Architecture operates independently and syncs occasionally", score: 1 },
+        { text: "There is no formal connection", score: 0 }
+      ]},
+      { text: "What happens to architecture artifacts after they are produced?", options: [
+        { text: "They are used actively in delivery planning and portfolio decisions", score: 3 },
+        { text: "They are referenced sometimes but rarely drive decisions", score: 2 },
+        { text: "They sit in repositories that teams rarely access", score: 1 },
+        { text: "They are created for compliance and then forgotten", score: 0 }
+      ]},
+      { text: "How current is your target state architecture?", options: [
+        { text: "Updated each planning cycle based on new evidence", score: 3 },
+        { text: "Updated annually", score: 2 },
+        { text: "Updated when major programs start or end", score: 1 },
+        { text: "Mostly static or non-existent", score: 0 }
+      ]}
+    ],
+    diagnoses: [
+      { min: 7, text: "Transcription is healthy. Strategy maps cleanly to architecture and artifacts actively shape delivery.", color: "var(--healthy)", bg: "var(--healthy-bg)", label: "Healthy" },
+      { min: 4, text: "Transcription is partial. Architecture exists but does not consistently influence decisions or delivery.", color: "var(--warn)", bg: "var(--warn-bg)", label: "Partial" },
+      { min: 0, text: "Transcription is broken. Strategy and architecture are disconnected. Intent does not become design.", color: "var(--critical)", bg: "var(--critical-bg)", label: "Critical" }
+    ],
+    fix: "Architecture artifacts must connect to a decision, a funded initiative, or a capability outcome. Remove everything that does not.",
+    mutation: "Architectural Isolation"
+  },
+  {
+    id: "translation", name: "Translation", subtitle: "How architecture priorities connect to portfolio funding and delivery planning",
+    questions: [
+      { text: "When a new initiative enters the portfolio, how is it evaluated?", options: [
+        { text: "It must map to a business capability and architecture impact", score: 3 },
+        { text: "It goes through a business case process with some technical review", score: 2 },
+        { text: "It is evaluated primarily on ROI and sponsor support", score: 1 },
+        { text: "It gets funded based on who asks loudest", score: 0 }
+      ]},
+      { text: "How well does delivery planning align with your architecture roadmap?", options: [
+        { text: "Delivery planning directly uses architecture priorities each cycle", score: 3 },
+        { text: "Architecture provides input but is often overridden by other priorities", score: 2 },
+        { text: "Delivery plans are created largely independent of architecture", score: 1 },
+        { text: "There is no formal connection", score: 0 }
+      ]},
+      { text: "Can your delivery teams answer which business capability their work improves?", options: [
+        { text: "Yes, every team knows which capability they are building toward", score: 3 },
+        { text: "Most can, but it is not formally tracked", score: 2 },
+        { text: "Some can, many cannot", score: 1 },
+        { text: "Teams focus on features and stories, not capabilities", score: 0 }
+      ]}
+    ],
+    diagnoses: [
+      { min: 7, text: "Translation is healthy. Architecture shapes the portfolio and teams connect their work to capabilities.", color: "var(--healthy)", bg: "var(--healthy-bg)", label: "Healthy" },
+      { min: 4, text: "Translation is partial. Some connection exists but architecture rarely drives funding or delivery priorities.", color: "var(--warn)", bg: "var(--warn-bg)", label: "Partial" },
+      { min: 0, text: "Translation is broken. Strategy, architecture, delivery, and finance operate in separate silos.", color: "var(--critical)", bg: "var(--critical-bg)", label: "Critical" }
+    ],
+    fix: "Every funded initiative should answer: which capability, which architecture change, which outcome, which learning.",
+    mutation: "Delivery Myopia"
+  },
+  {
+    id: "expression", name: "Expression", subtitle: "How delivered work produces measurable business capability improvement",
+    questions: [
+      { text: "How does your organization measure transformation success?", options: [
+        { text: "By measurable improvement in defined business capabilities", score: 3 },
+        { text: "By a mix of project completion and some business metrics", score: 2 },
+        { text: "Primarily by project delivery milestones", score: 1 },
+        { text: "By budget spend and schedule adherence", score: 0 }
+      ]},
+      { text: "When a project completes, what question does leadership ask first?", options: [
+        { text: "Which capability improved and by how much?", score: 3 },
+        { text: "Did we deliver everything in scope?", score: 2 },
+        { text: "Did we stay on budget and schedule?", score: 1 },
+        { text: "Can we close the project and move on?", score: 0 }
+      ]},
+      { text: "How do you know if transformation is working?", options: [
+        { text: "We track capability maturity metrics across the portfolio", score: 3 },
+        { text: "We look at delivery velocity and project health", score: 2 },
+        { text: "We rely on executive gut feel and anecdotal feedback", score: 1 },
+        { text: "We do not have a clear answer to this question", score: 0 }
+      ]}
+    ],
+    diagnoses: [
+      { min: 7, text: "Expression is healthy. Transformation produces measurable capability improvement and leadership tracks it.", color: "var(--healthy)", bg: "var(--healthy-bg)", label: "Healthy" },
+      { min: 4, text: "Expression is partial. Some business metrics exist but capability improvement is not the primary measure.", color: "var(--warn)", bg: "var(--warn-bg)", label: "Partial" },
+      { min: 0, text: "Expression is absent. The enterprise measures output, not capability. Projects complete but nothing visibly improves.", color: "var(--critical)", bg: "var(--critical-bg)", label: "Critical" }
+    ],
+    fix: "Define 5 to 8 capability performance metrics before the next program starts. Make them the primary success criteria.",
+    mutation: "Terminal Roadmap Syndrome"
+  },
+  {
+    id: "selection", name: "Selection", subtitle: "How evidence and capability data shape where investment goes next",
+    questions: [
+      { text: "How does your organization decide where to increase or reduce investment during the year?", options: [
+        { text: "Capability performance data drives quarterly investment reallocation", score: 3 },
+        { text: "We review mid-year but rarely move significant funding", score: 2 },
+        { text: "Annual budget is mostly fixed once approved", score: 1 },
+        { text: "Funding follows politics and seniority", score: 0 }
+      ]},
+      { text: "What happens when evidence shows an initiative's assumptions were wrong?", options: [
+        { text: "It gets redesigned or stopped based on the evidence", score: 3 },
+        { text: "It gets reviewed and sometimes adjusted", score: 2 },
+        { text: "It continues because stopping is too politically difficult", score: 1 },
+        { text: "The evidence gets minimized or ignored", score: 0 }
+      ]},
+      { text: "How does finance engage with transformation outcomes?", options: [
+        { text: "Finance reviews capability maturity alongside spend", score: 3 },
+        { text: "Finance tracks spend and some benefit realization", score: 2 },
+        { text: "Finance tracks spend and project status only", score: 1 },
+        { text: "Finance approves budgets and checks compliance", score: 0 }
+      ]}
+    ],
+    diagnoses: [
+      { min: 7, text: "Selection is healthy. Evidence drives investment. Finance and portfolio decisions are capability-linked.", color: "var(--healthy)", bg: "var(--healthy-bg)", label: "Healthy" },
+      { min: 4, text: "Selection is partial. Some flexibility exists but annual budgets and politics still dominate.", color: "var(--warn)", bg: "var(--warn-bg)", label: "Partial" },
+      { min: 0, text: "Selection is broken. Failed assumptions stay funded. Successful experiments do not scale. Politics wins.", color: "var(--critical)", bg: "var(--critical-bg)", label: "Critical" }
+    ],
+    fix: "Create a quarterly capability-based funding review. Investment should follow evidence, not last year's approval.",
+    mutation: "Funding Inertia"
+  },
+  {
+    id: "evolution", name: "Evolution", subtitle: "How learning from delivery feeds back into governance, architecture, and roadmaps",
+    questions: [
+      { text: "How does what you learn in delivery change your architecture and roadmap?", options: [
+        { text: "Each cycle produces formal learning that updates architecture and roadmap", score: 3 },
+        { text: "Lessons learned are captured but rarely change the roadmap", score: 2 },
+        { text: "We do post-mortems but learning rarely feeds forward", score: 1 },
+        { text: "We do not have a structured learning mechanism", score: 0 }
+      ]},
+      { text: "How does your organization treat a change in direction mid-transformation?", options: [
+        { text: "Direction changes based on evidence are expected and welcomed", score: 3 },
+        { text: "Changes are allowed but require significant justification", score: 2 },
+        { text: "Changes are seen as failures of planning", score: 1 },
+        { text: "Changes are resisted because commitments were made", score: 0 }
+      ]},
+      { text: "Do you run safe-to-fail experiments before scaling solutions?", options: [
+        { text: "Yes, experiments with clear hypotheses and decision rules are standard", score: 3 },
+        { text: "Sometimes, in more innovative areas", score: 2 },
+        { text: "Rarely, we prefer to commit to a proven approach", score: 1 },
+        { text: "No, we design the full solution upfront and build it", score: 0 }
+      ]}
+    ],
+    diagnoses: [
+      { min: 7, text: "Evolution is healthy. Learning feeds back into governance. The enterprise adapts without executive force.", color: "var(--healthy)", bg: "var(--healthy-bg)", label: "Healthy" },
+      { min: 4, text: "Evolution is partial. Some learning occurs but it rarely changes governance, architecture, or funding.", color: "var(--warn)", bg: "var(--warn-bg)", label: "Partial" },
+      { min: 0, text: "Evolution is absent. Learning is suppressed. The enterprise repeats the same patterns regardless of evidence.", color: "var(--critical)", bg: "var(--critical-bg)", label: "Critical" }
+    ],
+    fix: "Every delivery cycle must produce two outputs: working capability and new information that updates the roadmap.",
+    mutation: "Learning Suppression"
+  }
+];
+
+const mutations = [
+  { name: "Architectural Isolation", desc: "Architects work outside the delivery rhythm", layer: 1 },
+  { name: "Terminal Roadmap Syndrome", desc: "Transformation is treated as a project with an end date", layer: 3 },
+  { name: "Learning Suppression", desc: "New information is treated as bad news", layer: 5 },
+  { name: "Delivery Myopia", desc: "Teams optimize for velocity while losing sight of capability", layer: 2 },
+  { name: "Funding Inertia", desc: "Money keeps flowing to old priorities after evidence changes", layer: 0 }
+];
+
+let currentLayer = 0;
+let answers = Array(6).fill(null).map(() => Array(3).fill(null));
+
+function startQuiz() {
+  showPage('page-quiz');
+  document.getElementById('nav-progress').style.display = 'flex';
+  renderNavSteps();
+  renderLayer();
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function renderNavSteps() {
+  const container = document.getElementById('nav-steps');
+  container.innerHTML = layers.map((_, i) => {
+    const cls = i < currentLayer ? 'done' : i === currentLayer ? 'active' : '';
+    return `<div class="nav-step ${cls}"></div>`;
+  }).join('');
+  const pct = Math.round((currentLayer / 6) * 100);
+  document.getElementById('nav-pct').textContent = pct + '%';
+}
+
+function renderLayer() {
+  const layer = layers[currentLayer];
+  document.getElementById('quiz-eyebrow').textContent = `Layer ${currentLayer + 1} of 6`;
+  document.getElementById('quiz-title').textContent = layer.name;
+  document.getElementById('quiz-subtitle').textContent = layer.subtitle;
+
+  const container = document.getElementById('quiz-questions');
+  container.innerHTML = layer.questions.map((q, qi) => `
+    <div class="quiz-card">
+      <div class="quiz-card-header">
+        <div class="q-num">${qi + 1}</div>
+        <div class="q-text">${q.text}</div>
+      </div>
+      <div class="quiz-options">
+        ${q.options.map((opt, oi) => `
+          <button class="opt${answers[currentLayer][qi] === oi ? ' selected' : ''}" onclick="selectAnswer(${qi}, ${oi})">
+            <span class="opt-indicator"></span>
+            <span class="opt-label">${opt.text}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('btn-back').style.visibility = currentLayer > 0 ? 'visible' : 'hidden';
+  document.getElementById('btn-next').textContent = currentLayer === 5 ? 'See results' : 'Next layer';
+  document.getElementById('btn-next').innerHTML = currentLayer === 5
+    ? 'See results <svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    : 'Next layer <svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  checkNext();
+  renderNavSteps();
+}
+
+function selectAnswer(qi, oi) {
+  answers[currentLayer][qi] = oi;
+  renderLayer();
+}
+
+function checkNext() {
+  const allAnswered = answers[currentLayer].every(a => a !== null);
+  document.getElementById('btn-next').disabled = !allAnswered;
+}
+
+function goNext() {
+  if (currentLayer < 5) {
+    currentLayer++;
+    renderLayer();
+    window.scrollTo(0, 0);
+  } else {
+    showResults();
+  }
+}
+
+function goBack() {
+  if (currentLayer > 0) {
+    currentLayer--;
+    renderLayer();
+    window.scrollTo(0, 0);
+  }
+}
+
+function getScore(li) {
+  return answers[li].reduce((sum, ai, qi) => sum + (ai !== null ? layers[li].questions[qi].options[ai].score : 0), 0);
+}
+
+function getDiag(layer, score) {
+  return layer.diagnoses.find(d => score >= d.min);
+}
+
+function showResults() {
+  showPage('page-results');
+  const scores = layers.map((_, i) => getScore(i));
+  const total = scores.reduce((a, b) => a + b, 0);
+  const maxTotal = 54;
+  const pct = Math.round((total / maxTotal) * 100);
+
+  document.getElementById('nav-pct').textContent = '100%';
+  document.querySelectorAll('.nav-step').forEach(s => { s.className = 'nav-step done'; });
+
+  setTimeout(() => {
+    document.getElementById('ring-pct').textContent = pct + '%';
+    const circumference = 327;
+    const offset = circumference - (circumference * pct / 100);
+    const ring = document.getElementById('ring-fill');
+    ring.style.strokeDashoffset = offset;
+    let ringColor;
+    if (pct >= 70) ringColor = '#2D6A4F';
+    else if (pct >= 40) ringColor = '#9A5E00';
+    else ringColor = '#9B2335';
+    ring.style.stroke = ringColor;
+  }, 100);
+
+  let overallColor, overallBg, overallLabel, overallText;
+  if (pct >= 70) {
+    overallColor = 'var(--healthy)'; overallBg = 'var(--healthy-bg)';
+    overallLabel = 'Genome mostly healthy';
+    overallText = 'A few layers need attention but the core adaptation system is functioning. Focus on your weakest layer to move from good to strong.';
+  } else if (pct >= 40) {
+    overallColor = 'var(--warn)'; overallBg = 'var(--warn-bg)';
+    overallLabel = 'Genome partially functional';
+    overallText = 'Multiple layers are blocking transformation. Cosmetic change is happening but the operating code is not updating. Prioritize governance and translation repairs first.';
+  } else {
+    overallColor = 'var(--critical)'; overallBg = 'var(--critical-bg)';
+    overallLabel = 'Genome needs significant repair';
+    overallText = 'The enterprise is likely completing projects without becoming more capable. Transformation is changing appearance, not code. Start with governance and translation before investing in further delivery.';
+  }
+
+  document.getElementById('overall-band').style.background = overallBg;
+  document.getElementById('overall-band').innerHTML = `
+    <div class="overall-band-title" style="color:${overallColor}">${overallLabel}</div>
+    <div class="overall-band-text" style="color:${overallColor}">${overallText}</div>`;
+
+  document.getElementById('score-grid').innerHTML = scores.map((s, i) => {
+    const pctL = Math.round((s / 9) * 100);
+    const d = getDiag(layers[i], s);
+    return `<div class="score-tile">
+      <div class="score-tile-num serif" style="color:${d.color}">${pctL}%</div>
+      <div class="score-tile-name">${layers[i].name}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('layer-results').innerHTML = scores.map((s, i) => {
+    const pctL = Math.round((s / 9) * 100);
+    const d = getDiag(layers[i], s);
+    return `<div class="layer-result">
+      <div class="lr-header" onclick="toggleLayer(${i})">
+        <div class="lr-left">
+          <span class="lr-badge" style="background:${d.bg};color:${d.color}">${d.label}</span>
+          <span class="lr-name">${layers[i].name}</span>
+        </div>
+        <div class="lr-right">
+          <span class="lr-pct" style="color:${d.color}">${pctL}%</span>
+          <span class="lr-chevron" id="chevron-${i}">&#8964;</span>
+        </div>
+      </div>
+      <div class="lr-body" id="lr-body-${i}">
+        <div class="lr-bar-wrap">
+          <div class="lr-bar-track">
+            <div class="lr-bar-fill" style="width:${pctL}%;background:${d.color}"></div>
+          </div>
+        </div>
+        <div class="lr-diagnosis">${d.text}</div>
+        <div class="lr-fix"><strong>Where to start</strong>${layers[i].fix}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const criticalLayers = scores.map((s, i) => ({ s, i })).filter(x => x.s < 4);
+  const detectedMutations = mutations.filter(m => {
+    const layerScore = scores[m.layer];
+    return layerScore < 6;
+  });
+
+  document.getElementById('mutation-list').innerHTML = mutations.map(m => {
+    const layerScore = scores[m.layer];
+    const detected = layerScore < 6;
+    const color = detected ? (layerScore < 4 ? 'var(--critical)' : 'var(--warn)') : 'var(--ink-3)';
+    const label = detected ? (layerScore < 4 ? 'Likely present' : 'Possible') : 'Not detected';
+    return `<div class="mutation-chip">
+      <div class="mutation-dot" style="background:${color}"></div>
+      <div>
+        <div class="mutation-name">${m.name}</div>
+        <div style="font-size:12px;color:var(--ink-3)">${m.desc}</div>
+      </div>
+      <div class="mutation-detail" style="color:${color};font-size:12px;font-weight:500">${label}</div>
+    </div>`;
+  }).join('');
+
+  setTimeout(() => {
+    if (scores.indexOf(Math.min(...scores)) >= 0) {
+      const worstIdx = scores.indexOf(Math.min(...scores));
+      toggleLayer(worstIdx);
+    }
+  }, 300);
+}
+
+function toggleLayer(i) {
+  const body = document.getElementById(`lr-body-${i}`);
+  const chevron = document.getElementById(`chevron-${i}`);
+  body.classList.toggle('open');
+  chevron.classList.toggle('open');
+}
+
+function printReport() {
+  window.print();
+}
+
+function restart() {
+  currentLayer = 0;
+  answers = Array(6).fill(null).map(() => Array(3).fill(null));
+  showPage('page-landing');
+  document.getElementById('nav-progress').style.display = 'none';
+}
+</script>
+</body>
+</html>
